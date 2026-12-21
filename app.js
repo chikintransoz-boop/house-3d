@@ -30,9 +30,9 @@ function facade(){
  box(-12500,-490,-11000,35000,120,35000,0x89977a)
  box(-650,-370,-650,10500,70,11000,0xbfb8ab)
  box(1810,-370,10000,4930,70,3600,0xbfb8ab)
- box(-90,-300,-90,9400,300,9880,slate);box(2340,-300,9650,3900,300,3000,slate)
+ box(-550,-300,-90,10350,300,9880,slate);box(1900,-300,9650,4800,300,3450,slate)
  for(let y of [2820,5880]){
- box(-120,y,-120,9480,160,9970,0xede4d6);box(2320,y,9710,3940,160,2940,0xede4d6)}
+ box(-610,y,-120,10460,160,9970,0xede4d6);box(1800,y,9710,4980,160,3450,0xede4d6)}
  function beam(a,b,r,col){
  const p=new T.Vector3(...a),q=new T.Vector3(...b),v=q.clone().sub(p),mid=p.lerp(q,.5)
  let m=obj(new T.CylinderGeometry(r,r,v.length(),8),col,mid.x,mid.y,mid.z)
@@ -45,7 +45,7 @@ function facade(){
  let f=i/(d/2)
  for(let s of [0,1])beam([x+w*.28*f,y+h*f,z+(s?d-i:i)],[x+w*(1-.28*f),y+h*f,z+(s?d-i:i)],18,edge)}
  }
- hip(-530,-530,10310,10760,6060,2550);hip(2000,8400,4550,4660,6050,1310)
+ hip(-870,-530,10980,10760,6060,2550);hip(1590,8220,5450,5250,6050,1310)
  box(5700,2410,10400,2110,120,2220,slate)
  for(let i=0;i<3;i++)box(6040,-300,10750,1640-i*280,100*(i+1),1480,0xcfc6b6)
  box(7650,-300,10840,100,2710,100,edge)
@@ -357,11 +357,15 @@ box(-230,-100,-260,9650,100,9600,0xadaeaa)
 box(2440,-100,9340,3900,100,2440,stone)
 for(let z of [-260,5450,9340]){
 let breaks=z===5450?[6320,7240]:z===9340?[3750,4700]:[4500,5100]
-box(-230,0,z,breaks[0]+230,2050,90,col);box(breaks[1],0,z,9420-breaks[1],2050,90,col);if(z<0){box(4500,0,z,600,1450,90,col);box(4480,1414,-170,640,36,500,white);box(4500,1450,z,600,600,90,0x93bdcb)}}
+let edge=z<0?-750:z,d=z<0?580:90
+box(-230,0,edge,breaks[0]+230,2050,d,col);box(breaks[1],0,edge,9420-breaks[1],2050,d,col)
+if(z<0){box(4500,0,edge,600,1414,580,col);box(4500,1414,-670,600,36,500,white);box(4500,1450,edge,600,600,80,0x93bdcb)}}
 for(let x of [-230,9330])for(let [z,d] of [[-260,5710],[5450,3890]]){
 let p=z+d*.54
-box(x,0,z,90,2050,p-z,col);box(x,0,p+570,90,2050,z+d-p-570,col)
-box(x,0,p,90,1450,570,col);box(x<0?x+90:x-500,1414,p-20,500,36,610,white);box(x,1450,p,90,600,570,0x93bdcb)}
+let edge=x<0?-720:x
+box(edge,0,z,580,2050,p-z,col);box(edge,0,p+570,580,2050,z+d-p-570,col)
+box(edge,0,p,580,1414,570,col);box(edge+(x<0?80:0),1414,p,500,36,570,white);box(edge+(x<0?0:500),1450,p,80,600,570,0x93bdcb)}
+
 for(let x of [2440,6250])box(x,0,9340,90,2050,2440,col)
 box(2440,0,11700,3900,2050,80,col)
 box(8170,5,5650,1000,15,3600,0xc49b61)}
@@ -432,28 +436,41 @@ box(4271,35,11820,12,2570,630,metal)
 box(4284,55,11840,4,2530,590,0xaac2c5)
 }
 let startWall=group.children.length;function wall(x,z,end,vertical=false,gaps=[],th=100){
+const deep=gaps.some(g=>g[2])||vertical&&x<100&&z===j
+const dir=(vertical?x===X||x===E:z===n)?-1:1
+const face=(vertical?x:z)+dir*th/2
 let prev=vertical?z:x
-function trim(a,b,base,h,d,shade){
- if(vertical)box(x-d/2,base,a,d,h,b-a,shade)
- else box(a,base,z-d/2,b-a,h,d,shade)
+function layer(a,b,base,h,near,far,color){
+ const p=face-dir*(dir>0?far:near)
+ return vertical?box(p,base,a,far-near,h,b-a,color):box(a,base,p,b-a,h,far-near,color)
 }
-function segment(a,b,h=H,base=0,color=col){if(b<=a)return;return vertical?box(x-th/2,base,a,th,h,b-a,color):box(a,base,z-th/2,b-a,h,th,color)}
+function trim(a,b,base,h,d,shade){
+ let at=deep?540:th/2
+ layer(a,b,base,h,at-d/2,at+d/2,shade)
+}
+function segment(a,b,h=H,base=0,color=col){if(b<=a)return;return layer(a,b,base,h,0,deep?580:th,color)}
+
+
+
+
+
 for(let [a,b,win] of gaps){
 segment(prev,a)
 if(win){
 let base=900,cap=Math.min(H-130,2380),frame=0x363c41
-segment(a,b,base);segment(a,b,H-cap,cap)
-let inward=(vertical?x===X||x===E:z===n)?-1:1
-let offset=inward>0?40:-540
-if(vertical)box(x+offset,base-36,a-28,500,36,b-a+56,0xe9dfce)
-else box(a-28,base-36,z+offset,b-a+56,36,500,0xe9dfce)
+segment(a,b,base-36);segment(a,b,H-cap,cap)
+layer(a,b,base-36,36,0,500,0xe9dfce)
+layer(a,b,base-36,36,500,580,col)
+
+
+
 trim(a,b,base,cap-base,15,night?0x304659:0xbadbe7)
 for(let p of [a,(a+b)/2-18,b-45])trim(p,p+45,base,cap-base,80,frame)
 for(let p of [base,cap-46])trim(a,b,p,46,80,frame)
-let dir=(vertical?x===X||x===E:z===n)?-1:1
-for(let p of [a,(a+b)/2-18,b-45]){
- if(vertical)box(x+dir*44-4,base,p,8,cap-base,45,white)
- else box(p,base,z+dir*44-4,45,cap-base,8,white)}
+for(let p of [a,(a+b)/2-18,b-45])layer(p,p+45,base,cap-base,492,500,white)
+
+
+
 trim(a+50,b-50,base+48,12,58,white)
 }else{
 segment(a,b,H-2200,2200)
@@ -463,8 +480,8 @@ if(!f&&vertical&&x===C){trim(a+15,b-15,0,2160,54,0x705443);trim(a+95,a+122,815,5
 }
 prev=b}return segment(prev,end)}
 wall(x,z,X);part.push(wall(A,z,y,true))
-wall(x,z,y,true,f?[[550,1980,1],[3316,4716,1]]:[[588,2078,1],[3369,4789,1]])
-wall(X,z,y,true,f?[[653,2083,1],[3357,4847,1]]:[[627,1957,1],[3344,4764,1]])
+wall(x,z,j,true,f?[[550,1980,1],[3316,4716,1]]:[[588,2078,1],[3369,4789,1]])
+wall(X,z,j,true,f?[[653,2083,1],[3357,4847,1]]:[[627,1957,1],[3344,4764,1]])
 wall(x,(y+j)/2,X,false,f?[[3014,3894],[5293,6143]]:[[2629,3519],[5826,6646]],j-y)
 wall(x,j,k,true);wall(E,j,k,true,[[7176,8456,1]]);wall(B,j,k,true,f?[[6379,7229]]:[[7247,8077]])
 wall(x,k,B);wall(B,(k+l)/2,C,false,f?[[4737,5587]]:[[4526,5326]],l-k);wall(C,k,E)
